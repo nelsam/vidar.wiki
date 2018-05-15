@@ -2,12 +2,12 @@ Plugin Development
 __________________
 
 Let me start by saying that this page is a work in progress.  If you have trouble developing plugins,
-_please_ ping me in [vidar's gitter chat](https://gitter.im/nelsam/vidar).
+_please_ ping me in [vidar's gitter chat](https://gitter.im/nelsam/vidar).  I want plugin development to be as painless as possible.
 
 A follow-up to that: Vidar's plugin support is also fairly new and not quite polished yet.  If your
 plugin requires extra functionality within vidar to work well, please ask me about it.  It's always
 possible that I just haven't quite finished something.  Failing that, I am happy to accept pull
-requests.
+requests, and I might even be able to find time to implement new features.
 
 ## The Bindables Function
 
@@ -23,67 +23,31 @@ happens, so don't worry too much about it.
 ## The bind.Bindable Type
 
 The basic type that all bindables (what your `Bindables` function returns) must implement is
-[`bind.Bindable`](https://godoc.org/github.com/nelsam/vidar/commander/bind#Bindable).  This just
-tells vidar the name of your bindable, for use in both menus and manual methods of calling it.
+[`bind.Bindable`](https://godoc.org/github.com/nelsam/vidar/commander/bind#Bindable).  This tells
+vidar the name of your bindable, which will be used throughout vidar.
 
-## Hook, Command, or Op?
+Note that plugins cannot have duplicate names, so pick something unique!
 
-Once you've implemented `bind.Bindable`, it's time to decide what your type does.  I advocate for
-doing very little in any given `bind.Bindable` - it's better to tie multiple very small types
-together than have one large type that other types will struggle to work with.
+## Make your `bind.Bindable` type(s)!
 
-Essentially, there are a few major types that you can implement.  Ops are actions triggered
-against vidar, Hooks are things that trigger off of Ops, and Commands are Ops that are
-explicitly executed by a user action (key bindings or menu buttons, usually).
+See the [Ops, Commands, and Hooks] page for details about the available types.  You may implement
+any number of those, and plugin architecture should usually follow a similar pattern to the
+command architecture in vidar, itself.  There's a decent chance that someone will want to expand
+on your functionality, and providing similar architecture will help make that easier.
 
-One last thing to mention here is that anything language-specific should implement some sort of
-language-specific `OpHook` that binds to the `open-file` hook and has a method matching
-`FileBindables(filename string) []bind.Bindable`, so that it can skip binding language-specific
-bindables to languages that the bindable doesn't support.
+The big exception to this is dependencies: commands that are at the core of vidar don't have to
+worry _as much_ about their import graph, because they are built into the vidar binary.  However,
+plugins most definitely do.  I'm putting the details in another paragraph because I can't put
+enough emphasis on this.
 
-### Hook
+*IMPORTANT*: Any dependency that your plugin imports which vidar *also* imports will force you to
+rebuild your plugin whenever vidar's version of the dependency changes.  This makes vendoring
+really complicated.  If you import `cobra` and vidar is also using `cobra`, then your plugin and
+vidar must be built with the same version of `cobra` or vidar will be unable to load your plugin.
 
-At the time of this writing, `Hook` types are represented only by
-[OpHook](https://godoc.org/github.com/nelsam/vidar/commander/bind#OpHook) and
-[MultiOpHook](https://godoc.org/github.com/nelsam/vidar/commander/bind#MultiOpHook).  Generally
-speaking, once you've implemented the methods required by `bind.OpHook` or `bind.MultiOpHook`,
-you find the `Op` you want to bind to (e.g. `Save`), check out the types that it supports (e.g.
-`BeforeSaver`), and implement the one you want to hook to.  An example from the official plugins
-is [`goimports.OnSave`](https://godoc.org/github.com/nelsam/vidar/plugin/goimports#OnSave).  It
-implements both `OpHook` and `BeforeSaver` to automatically format go code before a file is
-saved.
+This sucks.  I know.  After I realized this, I started decoupling everything I could, and I've
+been trying to make packages in vidar that are mostly static to use as return types and whatnot,
+so that plugins can make local interface types rather than importing vidar directly.
 
-### Op
-
-Ops can implement [`Op`](https://godoc.org/github.com/nelsam/vidar/commander/bind#Op) or
-[`MultiOp`](https://godoc.org/github.com/nelsam/vidar/commander/bind#MultiOp), depending on how
-many elements of `vidar` the Op needs in order to execute.  Generally, if the Op needs to load
-more than one thing (e.g. another Op *and* an Editor type), it should use `MultiOp`.
-
-Ops will be sent to the [`Commander`'s `Execute`
-method](https://godoc.org/github.com/nelsam/vidar/commander#Commander.Execute).  See that link
-for additional documentation.
-
-### Command
-
-Commands must provide `vidar` with some additional information, including the menu name they
-want to be under and their default key bindings, before `vidar` will allow them to be executed
-by the user.  These additional methods are listed under the
-[`bind.Command`](https://godoc.org/github.com/nelsam/vidar/commander/bind#Command) type.
-
-Beyond that, Commands are free to implement basically any Op types, although there's a minor,
-slightly weird caveat here:
-
-If you're building a Command that you want to allow Hook types to bind to, I would highly
-recommend making a separate Op that the Command will look up (either via the `MultiOp`'s
-`Load` method looking for the other Op type or by requesting it from
-[`Commander.Bindable()`](https://godoc.org/github.com/nelsam/vidar/commander#Commander.Bindable),
-and then pass to `Commander.Execute`.  This is because you will inevitably want to provide
-Commands that do variations on what the original Command did, but then Hooks that bind to your
-Command will not be binding to the new Command.
-
-I'm mentioning this because I've had to deal with it multiple times already.  An example: I
-wrote a different Command to handle each type of caret movement, then decided to allow Hooks
-to bind off of the caret moving.  That implementation ended up complicated - I had to extract
-all movement of the caret out of the 10ish Command types I had and move it to a single Op
-type that all of the Command types would execute.
+Long story short: try to import very few things, and if you're having trouble with a common
+dependency, please ping me directly.  We'll try to work something out.

@@ -30,7 +30,7 @@ Note that plugins cannot have duplicate names, so pick something unique!
 
 ## Make your `bind.Bindable` type(s)!
 
-See the [Ops, Commands, and Hooks] page for details about the available types.  You may implement
+See the [[Ops, Commands, and Hooks]] page for details about the available types.  You may implement
 any number of those, and plugin architecture should usually follow a similar pattern to the
 command architecture in vidar, itself.  There's a decent chance that someone will want to expand
 on your functionality, and providing similar architecture will help make that easier.

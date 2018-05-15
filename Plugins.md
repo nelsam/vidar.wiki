@@ -1,0 +1,3 @@
+Vidar supports plugin loading on any operating system that is supported by [go's plugin package](https://golang.org/pkg/plugin).  The way it works is that a plugin is compiled into a `.so` file, then vidar loads it at run time, dynmacally, and looks up exported symbols in the plugin's main package.  See [the godoc for vidar's plugin package](https://godoc.org/github.com/nelsam/vidar/plugin) for specific implementation details.
+
+From a user perspective, you generally just put the `.so` file in a plugins directory on your computer and it will add new functionality to vidar.  Syntax highlighting, autocompletion, and alternate forms of input (for example: a vim-style input handler) are some examples of what you can do with plugins.

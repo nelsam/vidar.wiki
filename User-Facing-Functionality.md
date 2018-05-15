@@ -68,7 +68,7 @@ At the time of this writing, hook types are represented only by
 [MultiOpHook](https://godoc.org/github.com/nelsam/vidar/commander/bind#MultiOpHook).  Each
 hook will also need to implement any functionality required by the op that the hook is being
 bound to.  An example from vidar's official plugins:
-[`goimports.OnSave`](https://godoc.org/github.com/nelsam/vidar/plugin/go/goimports#OnSave).
+[`goimports.OnSave`](https://godoc.org/github.com/nelsam/vidar/plugin/goimports#OnSave).
 It implements both `OpHook` and `BeforeSaver` to automatically format go code before a file
 is saved.
 

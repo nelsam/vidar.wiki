@@ -10,11 +10,13 @@ need three core types (with one extra type that's a bit of an exception):
   provide ways to bind hooks to it.  They are not directly executable by the user, but are
   intended to be executed by other `bind.Bindable` types (typically a command or hook, but
   sometimes another op).  Ops should be the only types that directly change the state of vidar.
+  Caret movement and location focusing (focusing a specific file or part of a file) are both
+  examples of ops.
 - Hook: A type that needs to trigger off of some non-keyboard event.  This is used to trigger
   functionality when the editor's state changes in some way, e.g. the focused file changes or
-  the text changes.
-- Command: A type that is triggered intentionally by a user via either a key binding or a
-  menu button.  Copy, paste, open-file, things like that are all commands.
+  the text changes.  Syntax highlighting for `go` is implemented as several hooks.
+- Command: A type that is triggered directly by a user via either a key binding or a menu
+  button.  Copy, paste, open-file, things like that are all commands.
 
 Something to note: anything language-specific should implement some sort of language-specific
 hook that binds to the `focus-file` op and implements the following type:

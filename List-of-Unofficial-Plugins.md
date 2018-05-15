@@ -1,0 +1,1 @@
+Nothing here yet.  Vidar isn't quite popular enough just yet to have unofficial plugins.
